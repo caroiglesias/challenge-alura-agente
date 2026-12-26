@@ -5,7 +5,7 @@
 ![Status](https://img.shields.io/badge/Status-Activo-brightgreen)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
-Agente de inteligencia artificial conversacional para responder preguntas sobre la documentación de BimBam Buy usando Llama 3.1 vía Groq API.
+Agente de inteligencia artificial conversacional para responder preguntas sobre la documentación de BimBam Buy usando un LLM (`openai/gpt-oss-20b`) vía Groq API.
 
 ---
 
@@ -19,7 +19,7 @@ Agente de inteligencia artificial conversacional para responder preguntas sobre 
 
 ## 🎯 Sobre el Proyecto
 
-BimBam Buy es un e-commerce multiplataforma. Este agente permite a cualquier persona hacer preguntas sobre políticas de reembolso, envíos, garantías, métodos de pago y programa de afiliados sin necesidad de abrir los documentos.
+BimBam Buy es un e-commerce ficticio. Este agente permite a cualquier persona hacer preguntas sobre políticas de reembolso, envíos, garantías, métodos de pago y programa de afiliados sin necesidad de abrir los documentos.
 
 ### Decisión de Arquitectura: De RAG a Contexto en Memoria
 
@@ -29,12 +29,20 @@ El challenge original proponía una arquitectura **RAG** (Retrieval-Augmented Ge
 - Vector Store con `ChromaDB`
 - LLM con `Google Gemini`
 
-Sin embargo, durante el desarrollo surgieron dos limitaciones críticas:
+Sin embargo, el plan gratuito de Render ofrece 512 MB de RAM, insuficiente para cargar ChromaDB y los embeddings de HuggingFace.
 
-1. **Los archivos PDF pesaban demasiado** para subirlos al repositorio de GitHub (límite de tamaño por archivo).
-2. **El plan gratuito de Render solo ofrece 512 MB de RAM**, insuficiente para cargar ChromaDB + HuggingFace embeddings + el modelo.
+**Solución implementada:** el contenido de los 5 PDF se resumió y se incluye como contexto dentro del prompt. Esto elimina dependencias pesadas y permite el deploy en el plan gratuito.
 
-**Solución implementada:** Se extrajo el contenido textual de los 5 documentos PDF de BimBam Buy y se cargó directamente en memoria como un string de contexto dentro del prompt. Esto simplificó la arquitectura, eliminó dependencias pesadas y permitió el deploy exitoso en el tier gratuito, manteniendo la funcionalidad completa del agente.
+**Lo que se sacrifica:** el agente responde con un resumen, no con el texto completo. Si los documentos crecieran o cambiaran seguido, convendría regresar a RAG.
+
+### Mejoras de la versión 2 (diciembre 2026)
+
+Al revisar las respuestas contra los PDF originales aparecieron dos problemas:
+
+| Problema | Corrección |
+|----------|------------|
+| Groq retiró el modelo Llama 3.1 8B y la app dejó de responder | Se migró a `openai/gpt-oss-20b`; ahora el modelo se puede cambiar con la variable `GROQ_MODEL` |
+| El contexto tenía datos que no estaban en los PDF o los contradecían (por ejemplo, 30 días para devolver, cuando el documento dice 10 días corridos) | Se rehízo el contexto a partir de los 5 PDF, y el prompt pide no inventar datos y citar el documento fuente |
 
 ---
 
@@ -48,10 +56,10 @@ El agente responde preguntas de manera clara, concisa y profesional basándose e
 
 ## ✨ Características Técnicas Principales
 
-- **🧠 Contexto en Memoria:** Los 5 documentos de BimBam Buy (reembolsos, afiliados, métodos de pago, envíos, garantías) se cargan como contexto en el prompt, permitiendo respuestas precisas sin necesidad de base de datos vectorial.
+- **🧠 Contexto en Memoria:** Los 5 documentos de BimBam Buy (reembolsos, afiliados, métodos de pago, envíos, garantías) se cargan como contexto en el prompt, sin necesidad de base de datos vectorial.
 - **💬 Interfaz Conversacional:** Frontend interactivo desarrollado con Streamlit, con campo de entrada, indicador de "pensando" y visualización de respuestas en formato Markdown.
-- **⚡ Integración con Groq API:** Conexión directa a la API de Groq para acceder al modelo Llama 3.1 8B de forma gratuita y con latencia ultrabaja.
-- **🔍 Transparencia de Fuentes:** Incluye un panel expandible "Ver contexto utilizado" para que el usuario pueda verificar la información base de cada respuesta.
+- **⚡ Integración con Groq API:** Conexión directa a la API de Groq para usar el modelo `openai/gpt-oss-20b` en el plan gratuito.
+- **🔍 Transparencia de Fuentes:** Se pide al modelo citar el PDF de origen, e incluye un panel expandible "Ver contexto utilizado" para que el usuario pueda verificar la información base de cada respuesta.
 - **☁️ Deploy en Render:** Configuración optimizada para el plan gratuito de Render con variables de entorno seguras.
 - **🛡️ Manejo de Errores:** Validación de API Key y captura de excepciones para evitar que la app se caiga.
 
@@ -62,7 +70,7 @@ El agente responde preguntas de manera clara, concisa y profesional basándose e
 | Capa | Tecnología | Descripción |
 |------|-----------|-------------|
 | **Frontend** | Streamlit | Interfaz web interactiva para el chatbot |
-| **LLM** | Llama 3.1 8B (vía Groq API) | Modelo de lenguaje gratuito y rápido |
+| **LLM** | openai/gpt-oss-20b (vía Groq API) | Modelo de lenguaje |
 | **Framework** | Python 3.10+ | Lógica de la aplicación |
 | **Contexto** | Documentos en memoria | Información de BimBam Buy cargada en el prompt |
 | **Deploy** | Render (Free Tier) | Plataforma de hosting gratuita |
@@ -132,58 +140,27 @@ La aplicación se abrirá automáticamente en tu navegador en: http://localhost:
 2. Configura:
    - Build Command: pip install -r requirements.txt
    - Start Command: streamlit run app.py
-3. Agrega la variable de entorno GROQ_API_KEY
+3. Agrega la variable de entorno GROQ_API_KEY (opcional: GROQ_MODEL para cambiar de modelo)
 4. Listo! Render hara el deploy automaticamente
 
 
-## 💡 Ejemplos de Preguntas y Respuestas
+## 💡 Preguntas de Prueba y Respuesta Esperada
 
-Aqui tienes algunos ejemplos de consultas que puedes hacerle al asistente:
+Sirven para comprobar que el agente respeta los documentos:
 
-**Ejemplo 1 (Politica de Reembolsos):**
-> Usuario: Cual es la politica de reembolsos?
-> 
-> Agente: La politica de reembolsos y devoluciones de BimBam Buy es la siguiente:
-> - Los clientes tienen un plazo de 30 dias desde la fecha de recepcion para devolver productos.
-> - Los productos deben estar en su empaque original y sin usar.
-> - Los reembolsos se procesan en 5-10 dias habiles.
-> - Los gastos de envio de devolucion corren por cuenta del cliente, excepto si el producto llego defectuoso.
-> - Para iniciar una devolucion, es necesario contactar a soporte@bimbambuy.com.
-
-**Ejemplo 2 (Programa de Afiliados):**
-> Usuario: Como funciona el programa de afiliados?
-> 
-> Agente: El programa de afiliados de BimBam Buy ofrece:
-> - Comision del 10% por cada venta generada.
-> - Pagos mensuales via transferencia bancaria o PayPal.
-> - Minimo de $50 para retirar comisiones.
-> - Acceso a panel de control con estadisticas en tiempo real.
-
-**Ejemplo 3 (Metodos de Pago):**
-> Usuario: Cuales son los metodos de pago aceptados?
-> 
-> Agente: BimBam Buy acepta los siguientes metodos de pago:
-> - Tarjetas de credito y debito (Visa, Mastercard, American Express)
-> - PayPal
-> - Transferencia bancaria
-> - Pago contra entrega (solo en ciertas zonas)
-> - Mercado Pago (Latinoamerica)
-
-**Ejemplo 4 (Garantia):**
-> Usuario: Que cubre la garantia de los productos?
-> 
-> Agente: La garantia de BimBam Buy cubre:
-> - 1 ano en todos los productos electronicos.
-> - 6 meses en accesorios.
-> - Solo defectos de fabricacion, no danos por mal uso.
-> - Para hacerla valida, debes presentar la factura de compra.
->
+| Pregunta | Lo que debe decir | Fuente |
+|----------|-------------------|--------|
+| ¿Cuántos días tengo para devolver si cambié de opinión? | 10 días corridos desde la recepción | reembolsos_devoluciones.pdf |
+| ¿Cuánto tarda un envío? | 2 a 5, 4 a 8 o 6 a 12 días hábiles, según la zona | tiempos_costos.pdf |
+| ¿Qué comisión ganan los afiliados? | Varía; no hay un porcentaje único | afiliados.pdf |
+| ¿Cuánto dura la garantía? | Depende del producto, la categoría y el país | manual_garantias.pdf |
+| ¿Aceptan PayPal? | Los documentos no lo mencionan; hay billeteras digitales según el país | preguntas_frecuentes.pdf |
 
 ## ⚠️ Notas Importantes
 
 - Plan gratuito de Render: La aplicacion "se duerme" despues de 15 minutos de inactividad. La primera vez que alguien la abre despues de dormirse, tarda aproximadamente 30-50 segundos en despertar.
-- Sin RAG tradicional: Este proyecto usa contexto en memoria en lugar de una base de datos vectorial (ChromaDB) debido a las limitaciones de RAM del plan gratuito de Render y el tamano de los archivos PDF.
-- Documentacion base: Las respuestas del agente se basan en 5 documentos PDF de BimBam Buy que cubren reembolsos, afiliados, metodos de pago, envios y garantias.
+- Sin RAG tradicional: Este proyecto usa contexto en memoria en lugar de una base de datos vectorial (ChromaDB) debido a las limitaciones de RAM del plan gratuito de Render.
+- Documentacion base: Las respuestas del agente se basan en un resumen de 5 documentos PDF de BimBam Buy que cubren reembolsos, afiliados, metodos de pago, envios y garantias.
 
 ## 📝 Licencia
 
