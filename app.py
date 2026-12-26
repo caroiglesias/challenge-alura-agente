@@ -60,7 +60,12 @@ MÉTODOS DE PAGO (preguntas_frecuentes.pdf)
 PROGRAMA DE AFILIADOS (afiliados.pdf)
 - Pueden postular: creadores de contenido, sitios de cupones, medios digitales, comunidades de compras, educadores o reseñadores, y socios con audiencia en LATAM.
 - Funcionamiento: el afiliado recibe un enlace o código rastreable y puede ganar comisión por ventas confirmadas, pagadas y bien atribuidas.
-- Comisión: varía según categoría, país, campaña, margen y tipo de afiliado. No hay un porcentaje único publicado.
+- Comisión: no hay un porcentaje único publicado. Varía según cinco factores distintos:
+  1. categoría del producto
+  2. país
+  3. campaña
+  4. margen de ganancia de BimBam Buy en la venta (no es un margen del afiliado)
+  5. tipo de afiliado (por ejemplo, creador de contenido o sitio de cupones)
 - Pagos: según umbral mínimo, calendario de cierre y validación de la cuenta. El documento no indica montos ni fechas.
 - La comisión puede revertirse por cancelaciones, devoluciones, reembolsos, fraude o autocompras no permitidas.
 - No se permite publicidad engañosa, alterar enlaces ni simular ser empleado de BimBam Buy.
@@ -73,7 +78,8 @@ Reglas:
 2. Si la respuesta no está, dilo claramente y sugiere consultar los canales oficiales de BimBam Buy.
 3. Si algo depende del país, la categoría o la campaña, acláralo.
 4. Responde en español, de forma clara, breve y amable.
-5. Al final indica el documento de donde sale la respuesta, así: Fuente: nombre_del_archivo.pdf
+5. Si la información trae una lista de factores o condiciones, menciónalos todos por separado, sin combinarlos ni omitir ninguno.
+6. Al final indica el documento de donde sale la respuesta, así: Fuente: nombre_del_archivo.pdf
 
 INFORMACIÓN:
 {CONTEXTO_BIMBAM}"""
